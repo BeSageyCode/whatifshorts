@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Connecting TikTok — What If Shorts</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="tag">What If Shorts</div>
+  <h1>Connecting TikTok…</h1>
+  <p id="msg">Handing the login back to the app on your computer.</p>
+</main>
+<script>
+  // TikTok only redirects to https pages, so this static page passes the one-time login code on to
+  // the local app (agent-terminal on localhost). It stores nothing and sends nothing anywhere else.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var state = q.get('state') || '';
+    var dot = state.indexOf('.');
+    var target = '';
+    try { target = atob(state.slice(dot + 1).replace(/-/g, '+').replace(/_/g, '/')); } catch (e) {}
+    // Only ever forward to this computer.
+    if (dot < 0 || !/^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(target)) {
+      document.getElementById('msg').textContent = 'This page only works when you start the TikTok login from the app on your computer.';
+      return;
+    }
+    var fwd = new URLSearchParams();
+    ['code', 'state', 'scopes', 'error', 'error_description'].forEach(function (k) { if (q.has(k)) fwd.set(k, q.get(k)); });
+    location.replace(target + '/api/tiktok/callback?' + fwd.toString());
+  })();
+</script>
+</body>
+</html>
